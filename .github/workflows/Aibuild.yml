@@ -1,0 +1,33 @@
+name: Build mod jar
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Unzip the mod
+        run: |
+          unzip -q SwordAutoPlayMod_pvp_v11.zip -d src_unzipped
+          ls src_unzipped
+
+      - name: Build
+        working-directory: src_unzipped/SwordAutoPlayMod
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swordautoplay-jar
+          path: src_unzipped/SwordAutoPlayMod/build/libs/*.jar
